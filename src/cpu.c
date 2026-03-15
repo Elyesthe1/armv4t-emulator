@@ -109,7 +109,16 @@ void execute_MOV(t_cpu *cpu, uint32_t instruction)
 }
 
 void execute_CMP(t_cpu *cpu, uint32_t instruction){}
-void execute_ADD(t_cpu *cpu, uint32_t instruction){}
+void execute_ADD(t_cpu *cpu, uint32_t instruction)
+{
+    uint32_t register_dest = (instruction >> 12) & 0xF; // keep bits 12 to 15
+    if ((instruction >> 25) & 1) // bits I, source in register or not
+        cpu->registers[register_dest] =  cpu->registers[(instruction >> 16) & 0xF] + (instruction & 0xFF);
+    else
+        cpu->registers[register_dest] =  cpu->registers[(instruction >> 16) & 0xF] + cpu->registers[instruction & 0xF];
+    if ((instruction >> 20) & 1) // bits S update conditional flags
+        update_flags(cpu, cpu->registers[register_dest], 1);
+}
 void execute_SUB(t_cpu *cpu, uint32_t instruction){}
 void execute_AND(t_cpu *cpu, uint32_t instruction){}
 
