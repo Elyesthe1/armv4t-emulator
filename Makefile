@@ -1,7 +1,7 @@
 NAME    = armv4t-emulator
 
 CC      = cc
-FLAGS  = -Wall -Wextra -Werror -std=c99 -g
+CFLAGS  = -Wall -Wextra -std=c99 -g #-Werror
 
 SRC     = src/main.c \
           src/cpu.c \
@@ -12,7 +12,7 @@ OBJ     = $(SRC:.c=.o)
 all: $(NAME)
 
 $(NAME): $(OBJ)
-	$(CC) $(FLAGS) -o $(NAME) $(OBJ)
+	$(CC) $(CFLAGS) -o $(NAME) $(OBJ)
 
 clean:
 	rm -f $(OBJ)

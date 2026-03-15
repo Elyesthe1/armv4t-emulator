@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 
+
 #define MEMSIZE 0x10000 // 1MB
 
 typedef struct s_memory 
