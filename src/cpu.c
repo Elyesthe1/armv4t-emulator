@@ -173,8 +173,18 @@ void execute_data_processing(t_cpu *cpu, uint32_t instruction)
     }
 }
 
+void execute_branch(t_cpu *cpu,  uint32_t instruction)
+{
+    if (!eval_condition(cpu, (instruction >> 28) & 0xF)) // keep last 4bits
+        return;
+    if ((instruction >> 24) & 1)
+        cpu->registers[14] = cpu->registers[15];
+    int32_t offset = instruction & 0xFFFFFF;
+    if ((offset >> 23) & 1)
+        offset |= 0xFF000000;
+    cpu->registers[15] += (offset * 4);
+}
 void execute_load_store(t_cpu *cpu,  uint32_t instruction){}
-void execute_branch(t_cpu *cpu,  uint32_t instruction){}
 void execute_coprocessor(t_cpu *cpu,  uint32_t instruction){}
 
 
