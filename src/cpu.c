@@ -184,7 +184,37 @@ void execute_branch(t_cpu *cpu,  uint32_t instruction)
         offset |= 0xFF000000;
     cpu->registers[15] += (offset * 4);
 }
-void execute_load_store(t_cpu *cpu,  uint32_t instruction){}
+
+void execute_store(t_cpu *cpu,  uint32_t instruction)
+{
+    uint32_t register_dest = (instruction >> 12) & 0xF ;
+    uint32_t register_n = (instruction >> 16) & 0xF ;
+    uint32_t offset = instruction  & 0xFFF ;
+    if ((instruction >> 23) & 1 )
+        memory_write32(cpu->memory, cpu->registers[register_n] + offset, cpu->registers[register_dest]);
+    else
+        memory_write32(cpu->memory, cpu->registers[register_n] - offset, cpu->registers[register_dest]);
+}
+void execute_load(t_cpu *cpu,  uint32_t instruction)
+{
+    uint32_t register_dest = (instruction >> 12) & 0xF ;
+    uint32_t register_n = (instruction >> 16) & 0xF ;
+    uint32_t offset = instruction  & 0xFFF ;
+    if ((instruction >> 23) & 1 )
+        cpu->registers[register_dest] = memory_read32(cpu->memory, cpu->registers[register_n] + offset);
+    else
+        cpu->registers[register_dest] = memory_read32(cpu->memory, cpu->registers[register_n] - offset);
+}
+
+void execute_load_store(t_cpu *cpu,  uint32_t instruction)
+{
+    if (!eval_condition(cpu, (instruction >> 28) & 0xF)) // keep last 4bits
+        return;
+    if ((instruction >> 20) & 1)
+        execute_load(cpu, instruction);
+    else
+        execute_store(cpu, instruction);
+}
 void execute_coprocessor(t_cpu *cpu,  uint32_t instruction){}
 
 
