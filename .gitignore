@@ -1,6 +1,6 @@
 # Prerequisites
-*.d
-
+*.
+test.c
 # Object files
 *.o
 *.ko
@@ -32,6 +32,7 @@
 *.exe
 *.out
 *.app
+armv4t-emulator
 *.i*86
 *.x86_64
 *.hex

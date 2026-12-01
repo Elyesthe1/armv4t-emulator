@@ -68,7 +68,7 @@ bool eval_condition(t_cpu *cpu, const uint32_t conditions)
     return false;
 }
 
-void update_flags_CV(t_cpu *cpu ,uint32_t result) {}
+void update_flags_CV(t_cpu *cpu ,uint32_t result) { (void)cpu; (void)result; }
 
 
 void update_flags(t_cpu *cpu, uint32_t result, int update_cv)
@@ -84,65 +84,65 @@ void update_flags(t_cpu *cpu, uint32_t result, int update_cv)
     if (update_cv)
         update_flags_CV(cpu ,result);
 }
-void execute_MVN(t_cpu *cpu, uint32_t instruction) {}
-void execute_BIC(t_cpu *cpu, uint32_t instruction){}
-void execute_ORR(t_cpu *cpu, uint32_t instruction){}
-void execute_CMN(t_cpu *cpu, uint32_t instruction){}
-void execute_TEQ(t_cpu *cpu, uint32_t instruction){}
-void execute_TST(t_cpu *cpu, uint32_t instruction){}
-void execute_RSC(t_cpu *cpu, uint32_t instruction){}
-void execute_SBC(t_cpu *cpu, uint32_t instruction){}
-void execute_ADC(t_cpu *cpu, uint32_t instruction){}
-void execute_RSB(t_cpu *cpu, uint32_t instruction){}
-void execute_EOR(t_cpu *cpu, uint32_t instruction){}
+uint32_t ror32(uint32_t value, uint32_t shift)
+{
+    shift &= 31;
+    if (shift == 0)
+        return value;
+    return (value >> shift) | (value << (32 - shift));
+}
+
+uint32_t get_operand2(t_cpu *cpu, uint32_t instruction)
+{
+    if ((instruction >> 25) & 1)
+        return ror32(instruction & 0xFF, ((instruction >> 8) & 0xF) * 2);
+    return cpu->registers[instruction & 0xF];
+}
+
+void execute_MVN(t_cpu *cpu, uint32_t instruction) { (void)cpu; (void)instruction; }
+void execute_BIC(t_cpu *cpu, uint32_t instruction) { (void)cpu; (void)instruction; }
+void execute_ORR(t_cpu *cpu, uint32_t instruction) { (void)cpu; (void)instruction; }
+void execute_CMN(t_cpu *cpu, uint32_t instruction) { (void)cpu; (void)instruction; }
+void execute_TEQ(t_cpu *cpu, uint32_t instruction) { (void)cpu; (void)instruction; }
+void execute_TST(t_cpu *cpu, uint32_t instruction) { (void)cpu; (void)instruction; }
+void execute_RSC(t_cpu *cpu, uint32_t instruction) { (void)cpu; (void)instruction; }
+void execute_SBC(t_cpu *cpu, uint32_t instruction) { (void)cpu; (void)instruction; }
+void execute_ADC(t_cpu *cpu, uint32_t instruction) { (void)cpu; (void)instruction; }
+void execute_RSB(t_cpu *cpu, uint32_t instruction) { (void)cpu; (void)instruction; }
+void execute_EOR(t_cpu *cpu, uint32_t instruction) { (void)cpu; (void)instruction; }
 
 
 void execute_MOV(t_cpu *cpu, uint32_t instruction)
 {
-    uint32_t register_dest = (instruction >> 12) & 0xF; // keep bits 12 to 15
-    if ((instruction >> 25) & 1) // bits I, source in register or not
-        cpu->registers[register_dest] = instruction & 0xFF;
-    else
-        cpu->registers[register_dest] = cpu->registers[instruction & 0xF]; // keep 0 - 3
-    if ((instruction >> 20) & 1) // bits S update conditional flags
+    uint32_t register_dest = (instruction >> 12) & 0xF;
+    cpu->registers[register_dest] = get_operand2(cpu, instruction);
+    if ((instruction >> 20) & 1)
         update_flags(cpu, cpu->registers[register_dest], 0);
 }
 
 void execute_CMP(t_cpu *cpu, uint32_t instruction)
 {
-    if ((instruction >> 25) & 1) // bits I, source in register or not
-        update_flags(cpu, cpu->registers[(instruction >> 16) & 0xF] - (instruction & 0xFF), 1);
-    else
-        update_flags(cpu, cpu->registers[(instruction >> 16) & 0xF] - cpu->registers[instruction & 0xF], 1);
+    update_flags(cpu, cpu->registers[(instruction >> 16) & 0xF] - get_operand2(cpu, instruction), 1);
 }
 void execute_ADD(t_cpu *cpu, uint32_t instruction)
 {
-    uint32_t register_dest = (instruction >> 12) & 0xF; // keep bits 12 to 15
-    if ((instruction >> 25) & 1) // bits I, source in register or not
-        cpu->registers[register_dest] =  cpu->registers[(instruction >> 16) & 0xF] + (instruction & 0xFF);
-    else
-        cpu->registers[register_dest] =  cpu->registers[(instruction >> 16) & 0xF] + cpu->registers[instruction & 0xF];
-    if ((instruction >> 20) & 1) // bits S update conditional flags
+    uint32_t register_dest = (instruction >> 12) & 0xF;
+    cpu->registers[register_dest] = cpu->registers[(instruction >> 16) & 0xF] + get_operand2(cpu, instruction);
+    if ((instruction >> 20) & 1)
         update_flags(cpu, cpu->registers[register_dest], 1);
 }
 void execute_SUB(t_cpu *cpu, uint32_t instruction)
 {
-    uint32_t register_dest = (instruction >> 12) & 0xF; // keep bits 12 to 15
-    if ((instruction >> 25) & 1) // bits I, source in register or not
-        cpu->registers[register_dest] =  cpu->registers[(instruction >> 16) & 0xF] - (instruction & 0xFF);
-    else
-        cpu->registers[register_dest] =  cpu->registers[(instruction >> 16) & 0xF] - cpu->registers[instruction & 0xF];
-    if ((instruction >> 20) & 1) // bits S update conditional flags
+    uint32_t register_dest = (instruction >> 12) & 0xF;
+    cpu->registers[register_dest] = cpu->registers[(instruction >> 16) & 0xF] - get_operand2(cpu, instruction);
+    if ((instruction >> 20) & 1)
         update_flags(cpu, cpu->registers[register_dest], 1);
 }
 void execute_AND(t_cpu *cpu, uint32_t instruction)
 {
-    uint32_t register_dest = (instruction >> 12) & 0xF; // keep bits 12 to 15
-    if ((instruction >> 25) & 1) // bits I, source in register or not
-        cpu->registers[register_dest] =  cpu->registers[(instruction >> 16) & 0xF] & (instruction & 0xFF);
-    else
-        cpu->registers[register_dest] =  cpu->registers[(instruction >> 16) & 0xF] & cpu->registers[instruction & 0xF];
-    if ((instruction >> 20) & 1) // bits S update conditional flags
+    uint32_t register_dest = (instruction >> 12) & 0xF;
+    cpu->registers[register_dest] = cpu->registers[(instruction >> 16) & 0xF] & get_operand2(cpu, instruction);
+    if ((instruction >> 20) & 1)
         update_flags(cpu, cpu->registers[register_dest], 1);
 }
 
@@ -182,7 +182,7 @@ void execute_branch(t_cpu *cpu,  uint32_t instruction)
     int32_t offset = instruction & 0xFFFFFF;
     if ((offset >> 23) & 1)
         offset |= 0xFF000000;
-    cpu->registers[15] += (offset * 4);
+    cpu->registers[15] += (offset * 4) + 4;
 }
 
 void execute_store(t_cpu *cpu,  uint32_t instruction)
@@ -215,7 +215,7 @@ void execute_load_store(t_cpu *cpu,  uint32_t instruction)
     else
         execute_store(cpu, instruction);
 }
-void execute_coprocessor(t_cpu *cpu,  uint32_t instruction){}
+void execute_coprocessor(t_cpu *cpu,  uint32_t instruction) { (void)cpu; (void)instruction; }
 
 
 

@@ -1,9 +1,8 @@
 .global _start
 _start:
-    MOV R0, #10      @ a = 10
-    MOV R1, #3       @ b = 3
-    ADD R2, R0, R1   @ c = a + b
-    SUB R3, R0, R1   @ d = a - b
-    CMP R2, #13      @ if c == 13
-    MOVEQ R3, #0     @ d = 0
-    B .              @ boucle infinie
+    MOV R0, #42        @ valeur à stocker
+    MOV R1, #0x100     @ adresse mémoire
+    STR R0, [R1]       @ stocke 42 à l'adresse 0x100
+    MOV R0, #0         @ reset R0
+    LDR R0, [R1]       @ recharge depuis 0x100
+    B .
